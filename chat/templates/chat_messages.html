@@ -1,0 +1,4 @@
+
+{% for message in messages %}
+    <p class="mb-2"><strong>{{ message.role|title }}:</strong> {{ message.message }}</p>
+{% endfor %}

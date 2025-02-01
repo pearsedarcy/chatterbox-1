@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat with LLM</title>
+    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        document.addEventListener('htmx:configRequest', (event) => {
+            event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+        });
+    </script>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center h-screen">
+    <div class="w-full max-w-lg p-6 bg-gray-800 rounded-lg shadow-lg">
+        <h1 class="text-xl font-bold mb-4">Pearse's Chatbot</h1>
+        <div id="chat-box" class="h-96 overflow-y-auto border-b border-gray-600 mb-4 p-2">
+            {% for chat in chat_history %}
+                <p class="mb-2"><strong>{{ chat.role|title }}:</strong> {{ chat.message }}</p>
+            {% endfor %}
+        </div>
+        <form id="chat-form" 
+              hx-post="{% url 'chat' %}" 
+              hx-target="#chat-box" 
+              hx-swap="beforeend"
+              _="on htmx:afterRequest[detail.successful] reset() me"
+              class="flex">
+            {% csrf_token %}
+            <input type="text" name="message" id="message" class="flex-1 p-2 text-black rounded-l-lg" placeholder="Type a message..." required>
+            <button class="p-2 bg-blue-500 rounded-r-lg text-white">Send</button>
+        </form>
+    </div>
+    <script>
+        document.body.addEventListener('htmx:afterRequest', function(event) {
+            const chatBox = document.getElementById('chat-box');
+            chatBox.scrollTop = chatBox.scrollHeight;
+            document.getElementById('message').value = '';  // Clear the input
+            document.getElementById('message').focus();
+        });
+    </script>
+</body>
+</html>
